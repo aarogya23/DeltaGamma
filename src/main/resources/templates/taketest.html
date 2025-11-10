@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Test</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin: 0;
+        }
+        
+        .test-info {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .question-card {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .question-text {
+            font-size: 1.1em;
+            margin: 10px 0 15px 0;
+            color: #333;
+        }
+        
+        .options {
+            margin: 15px 0;
+        }
+        
+        .option {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff4757;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer">Time: 00:00</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>MCQ Test</h1>
+        </div>
+        
+        <div class="test-info">
+            <p><strong>Subject:</strong> <span th:text="${subject == null || subject == 'all' ? 'All Subjects' : subject}">All Subjects</span></p>
+            <p><strong>Total Questions:</strong> <span th:text="${totalQuestions}">0</span></p>
+            <p><strong>Instructions:</strong> Select the best answer for each question and click submit when finished.</p>
+        </div>
+        
+        <form method="post" action="/submittest" id="testForm">
+            <input type="hidden" name="subject" th:value="${subject}" />
+            
+            <div th:each="mcq, iterStat : ${mcqs}" class="question-card">
+                <div class="question-number">
+                    Question <span th:text="${iterStat.count}">1</span> of <span th:text="${totalQuestions}">10</span>
+                </div>
+                
+                <div class="question-text" th:text="${mcq.question}">
+                    What is the capital of France?
+                </div>
+                
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" th:name="'question_' + ${mcq.id}" th:value="${mcq.option1}" th:id="'q' + ${mcq.id} + '_opt1'" required />
+                        <label th:for="'q' + ${mcq.id} + '_opt1'" th:text="${mcq.option1}">Option 1</label>
+                    </div>
+                    
+                    <div class="option">
+                        <input type="radio" th:name="'question_' + ${mcq.id}" th:value="${mcq.option2}" th:id="'q' + ${mcq.id} + '_opt2'" />
+                        <label th:for="'q' + ${mcq.id} + '_opt2'" th:text="${mcq.option2}">Option 2</label>
+                    </div>
+                    
+                    <div class="option">
+                        <input type="radio" th:name="'question_' + ${mcq.id}" th:value="${mcq.option3}" th:id="'q' + ${mcq.id} + '_opt3'" />
+                        <label th:for="'q' + ${mcq.id} + '_opt3'" th:text="${mcq.option3}">Option 3</label>
+                    </div>
+                    
+                    <div class="option">
+                        <input type="radio" th:name="'question_' + ${mcq.id}" th:value="${mcq.option4}" th:id="'q' + ${mcq.id} + '_opt4'" />
+                        <label th:for="'q' + ${mcq.id} + '_opt4'" th:text="${mcq.option4}">Option 4</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="submit-section">
+                <button type="submit" class="submit-btn" onclick="return confirmSubmit()">
+                    Submit Test
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        // Timer functionality
+        let startTime = new Date().getTime();
+        
+        function updateTimer() {
+            let currentTime = new Date().getTime();
+            let elapsed = Math.floor((currentTime - startTime) / 1000);
+            let minutes = Math.floor(elapsed / 60);
+            let seconds = elapsed % 60;
+            
+            document.getElementById('timer').textContent = 
+                `Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        setInterval(updateTimer, 1000);
+        
+        // Option selection styling
+        document.addEventListener('DOMContentLoaded', function() {
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    const radio = this.querySelector('input[type="radio"]');
+                    radio.checked = true;
+                    
+                    // Remove selected class from siblings
+                    const siblings = this.parentElement.querySelectorAll('.option');
+                    siblings.forEach(sibling => sibling.classList.remove('selected'));
+                    
+                    // Add selected class to current option
+                    this.classList.add('selected');
+                });
+            });
+        });
+        
+        function confirmSubmit() {
+            const totalQuestions = document.querySelectorAll('.question-card').length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            
+            if (answeredQuestions < totalQuestions) {
+                return confirm(`You have only answered ${answeredQuestions} out of ${totalQuestions} questions. Do you want to submit anyway?`);
+            }
+            
+            return confirm('Are you sure you want to submit your test?');
+        }
+    </script>
+</body>
+</html>

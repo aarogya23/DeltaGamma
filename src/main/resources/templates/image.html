@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .upload-section {
+            padding: 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .file-upload-wrapper:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+        }
+
+        .file-upload-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .upload-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(238, 90, 36, 0.3);
+            opacity: 0.7;
+        }
+
+        .submit-btn:enabled {
+            opacity: 1;
+        }
+
+        .submit-btn:enabled:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(238, 90, 36, 0.4);
+        }
+
+        .preview-section {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .image-preview {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 3px solid #e9ecef;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #e3f2fd;
+            border-radius: 20px;
+            display: inline-block;
+            color: #1976d2;
+            font-size: 0.9rem;
+        }
+
+        .gallery-section {
+            padding: 40px;
+        }
+
+        .gallery-title {
+            text-align: center;
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .no-images {
+            text-align: center;
+            color: #6c757d;
+            font-size: 1.2rem;
+            padding: 60px 20px;
+        }
+
+        .no-images svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-section, .gallery-section {
+                padding: 20px;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Image Gallery</h1>
+            <p>Upload and showcase your beautiful images</p>
+        </div>
+
+        <div class="upload-section">
+            <form action="/gallery" method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+                <div class="file-upload-wrapper" onclick="document.getElementById('imageInput').click()">
+                    <input type="file" name="image" id="imageInput" accept="image/*" required>
+                    <div class="file-upload-text">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                        </svg>
+                        <span id="uploadText">Choose Image to Upload</span>
+                    </div>
+                </div>
+
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <img id="imagePreview" class="image-preview" alt="Preview">
+                    <div class="file-info" id="fileInfo"></div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                    Upload Image
+                </button>
+            </form>
+        </div>
+
+        <div class="gallery-section">
+            <h2 class="gallery-title">Gallery</h2>
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Thymeleaf condition: show images if they exist, otherwise show no-images message -->
+                <div th:if="${images != null and !images.empty}">
+                    <!-- Loop through each image from database -->
+                    <div th:each="img : ${images}" class="gallery-item">
+                        <img th:src="'data:image/jpeg;base64,' + ${img.image}" alt="Gallery Image">
+                    </div>
+                </div>
+                
+                <!-- Show this only when no images exist -->
+                <div th:if="${images == null or images.empty}" class="no-images">
+                    <svg viewBox="0 0 24 24" fill="#6c757d">
+                        <path d="M21,17H7V3H21M21,1H7A2,2 0 0,0 5,3V17A2,2 0 0,0 7,19H21A2,2 0 0,0 23,17V3A2,2 0 0,0 21,1M3,5H1V21A2,2 0 0,0 3,23H19V21H3M15.96,10.29L13.21,13.83L11.25,11.47L8.5,15H19.5L15.96,10.29Z" />
+                    </svg>
+                    <p>No images uploaded yet. Upload your first image to get started!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const uploadText = document.getElementById('uploadText');
+        const previewSection = document.getElementById('previewSection');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileInfo = document.getElementById('fileInfo');
+        const submitBtn = document.getElementById('submitBtn');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Update upload text
+                uploadText.textContent = file.name;
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewSection.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+
+                // Show file info
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                fileInfo.textContent = `${file.name} (${fileSize} MB)`;
+
+                // Enable submit button
+                submitBtn.disabled = false;
+            } else {
+                uploadText.textContent = 'Choose Image to Upload';
+                previewSection.style.display = 'none';
+                submitBtn.disabled = true;
+            }
+        });
+
+        // Simulate loading existing gallery images (you would populate this from your backend)
+        function loadGalleryImages() {
+            // This is where you'd fetch images from your backend
+            // For demonstration, we'll show the "no images" message
+            // In a real implementation, you'd make an AJAX call to get images from your database
+        }
+
+        // Load gallery on page load
+        document.addEventListener('DOMContentLoaded', loadGalleryImages);
+
+        // Handle form submission feedback
+        document.getElementById('uploadForm').addEventListener('submit', function() {
+            submitBtn.textContent = 'Uploading...';
+            submitBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
